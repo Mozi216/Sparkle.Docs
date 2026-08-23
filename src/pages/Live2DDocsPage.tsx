@@ -125,8 +125,8 @@ export function Live2DDocsPage() {
           <article id="overview">
             <small>文档 / Sparkle.Live2DView / 项目简介</small>
             <h1>Sparkle.Live2DView</h1>
-            <p className="lead">面向 Avalonia 的 Live2D Cubism 控件，使用 OpenGL 在桌面应用中加载、显示和操作模型。</p>
-            <p>控件可以直接放入普通窗口、<code>Border</code>、面板或桌面组件。模型加载、指针交互、动作播放、参数写入和 Hit Area 检测均通过一套 C# API 完成。</p>
+            <p className="lead">把 Live2D Cubism 模型放进 Avalonia 应用里，用 OpenGL 渲染，再通过 C# 控制它。</p>
+            <p><code>Live2DView</code> 就是一个普通 Avalonia 控件，可以放进窗口、<code>Border</code>、面板或桌面组件。视线跟随、拖动、动作、参数和点击区域都已经封装好，不用自己接 Cubism 的渲染流程。</p>
             <div className="article-actions">
               <a className="button dark" href={githubUrl} target="_blank" rel="noreferrer"><i className="bi bi-github" /> GitHub</a>
               <a className="button outline" href="https://www.nuget.org/packages/Sparkle.Live2DView" target="_blank" rel="noreferrer"><i className="bi bi-box-seam" /> NuGet</a>
@@ -138,16 +138,16 @@ export function Live2DDocsPage() {
               <Feature icon="bi-mouse" title="指针交互">视线跟随、左键拖动、滚轮缩放和主动控制</Feature>
               <Feature icon="bi-play-circle" title="模型控制">动作、表情、Parameter 和 Hit Area API</Feature>
             </div>
-            <div className="notice"><strong>适用场景：</strong>桌面助手、模型预览器、工具侧栏、直播辅助组件，以及需要在 Avalonia 界面中嵌入 Live2D 的应用。</div>
+            <div className="notice">做桌面助手、模型预览器、直播辅助组件，或者只是想在 Avalonia 窗口里放一个 Live2D，都可以从这个控件开始。</div>
           </article>
 
           <article id="requirements">
             <h2>环境与限制</h2>
-            <p>开始前请确认项目满足以下要求。当前版本仍是预览版，平台范围和包结构可能在后续版本中调整。</p>
+            <p>先把下面几项对上，尤其是 x64。项目能编译但模型不出现，很多时候就是进程架构或 Core 文件放错了。</p>
             <ApiTable rows={[
               ['操作系统', 'Windows x64', '当前版本只面向 64 位 Windows。'],
               ['目标框架', '.NET 8', '应用项目应以 net8.0 为目标框架。'],
-              ['UI 框架', 'Avalonia 11', '包当前使用 Avalonia 11.3.11。'],
+              ['UI 框架', 'Avalonia 11.3.11', '控件项目当前引用的 Avalonia 版本。'],
               ['Cubism Core', 'Live2DCubismCore.dll', '从 Cubism SDK for Native 获取 Windows x64 版本。'],
               ['模型', '.model3.json', '模型及贴图、动作等文件需由你自行准备并确认许可。'],
             ]} />
@@ -156,14 +156,14 @@ export function Live2DDocsPage() {
 
           <article id="install">
             <h2>安装 NuGet</h2>
-            <p>在 Avalonia 应用项目所在目录执行以下命令。固定版本便于复现构建；开发阶段也可以直接安装最新预览版。</p>
+            <p>在 Avalonia 应用项目目录里执行命令。建议先固定到 <code>0.1.0-preview.2</code>，这样换一台电脑恢复项目时，不会悄悄装上行为不同的新预览版。</p>
             <CodeBlock name="install" language="powershell" />
-            <p>安装后无需在 <code>App.axaml</code> 中注册主题或资源字典。控件的 XAML 命名空间为 <code>using:Sparkle.Live2DView</code>。</p>
+            <p>装完就行，不需要去 <code>App.axaml</code> 注册主题或资源字典。等会儿在 XAML 里加一行 <code>using:Sparkle.Live2DView</code> 即可。</p>
           </article>
 
           <article id="project-config">
             <h2>配置项目</h2>
-            <p>在应用项目的 <code>.csproj</code> 中设置 x64，并把模型资源和 Cubism Core 复制到构建、发布目录。</p>
+            <p>这一步最容易漏：打开应用项目的 <code>.csproj</code>，把进程设为 x64，并明确告诉 MSBuild 把模型和 Cubism Core 复制出去。</p>
             <CodeBlock name="project" language="xml" />
             <h3>配置结果</h3>
             <ul>
@@ -176,14 +176,14 @@ export function Live2DDocsPage() {
 
           <article id="model-files">
             <h2>准备模型文件</h2>
-            <p>推荐将每个模型放在独立目录中。不要只复制 <code>.model3.json</code>；该文件引用的 moc3、贴图、物理、Pose、动作和表情文件也要保留原有相对路径。</p>
+            <p>一个模型放一个文件夹，后面换模型时会省事很多。模型并不只有一个 <code>.model3.json</code>，它引用的 moc3、贴图、物理、Pose、动作和表情文件也得一起带上，目录关系不要改。</p>
             <CodeBlock name="files" language="text" />
             <div className="notice"><strong>路径规则：</strong><code>ModelDirectory</code> 相对于应用输出目录；<code>ModelName</code> 是 <code>.model3.json</code> 前面的文件名。例如上面的路径对应目录 <code>Assets/Models/Hiyori</code> 和名称 <code>Hiyori</code>。</div>
           </article>
 
           <article id="first-model">
             <h2>显示第一个模型</h2>
-            <p>在 XAML 根节点声明命名空间，然后像普通 Avalonia 控件一样放置 <code>Live2DView</code>。如果需要圆角裁剪，应在外层容器启用 <code>ClipToBounds</code>。</p>
+            <p>现在可以上控件了。在 XAML 根节点声明命名空间，再放一个 <code>Live2DView</code>。想要圆角的话，用外层 <code>Border</code> 裁剪最省事。</p>
             <CodeBlock name="xaml" language="xml" />
             <h3>两个必填路径属性</h3>
             <ApiTable rows={[
@@ -195,7 +195,7 @@ export function Live2DDocsPage() {
 
           <article id="load-state">
             <h2>等待模型加载</h2>
-            <p>模型在 OpenGL 上下文准备好后加载。动作、表情、参数和 Hit Area 都来自模型文件，请在 <code>ModelLoaded</code> 事件发生后读取或调用依赖模型的数据。</p>
+            <p>模型不是在窗口构造的一瞬间就准备好了，它要等 OpenGL 上下文初始化。动作、表情、参数和 Hit Area 都放到 <code>ModelLoaded</code> 之后再读，别和加载时机较劲。</p>
             <CodeBlock name="loaded" />
             <ApiTable rows={[
               ['IsModelLoaded', 'bool', '当前模型是否已经完成加载。'],
@@ -205,15 +205,15 @@ export function Live2DDocsPage() {
               ['ParameterDetails', 'IReadOnlyList<Live2DParameterInfo>', '包含当前值、默认值和范围的参数信息。'],
               ['HitAreas', 'IReadOnlyList<Live2DHitArea>', 'model3.json 声明的命中区域。'],
             ]} />
-            <div className="notice warning">如果订阅事件后没有收到回调，先检查模型路径和 Core 是否正确，并查看调试输出中的 <code>[Cubism]</code> 日志。</div>
+            <div className="notice warning">一直收不到回调时，先查模型路径和 Core。调试输出里带 <code>[Cubism]</code> 的日志通常比空白窗口更能说明问题。</div>
           </article>
 
           <article id="interaction">
             <h2>视线、拖动与缩放</h2>
-            <p>指针视线跟随、左键拖动和滚轮缩放默认开启，三项行为可独立控制。<code>CanDrag</code> 和 <code>CanZoom</code> 是 Avalonia StyledProperty，可以直接绑定。</p>
+            <p>视线跟随、左键拖动和滚轮缩放默认都开着。不需要哪一项就单独关掉；<code>CanDrag</code> 和 <code>CanZoom</code> 还是 Avalonia StyledProperty，可以直接做数据绑定。</p>
             <CodeBlock name="interactionXaml" language="xml" />
             <h3>主动控制视图</h3>
-            <p>位置使用模型视图坐标；<code>LookAt</code> 接收控件内的指针坐标和当前视口尺寸；<code>PanBy</code> 接收像素移动量和视口高度。</p>
+            <p><code>LookAt</code> 要的是控件内指针坐标和当前视口尺寸，<code>PanBy</code> 要的是像素移动量和视口高度。绝对位置会限制在 -2～2，缩放会限制在 0.5～3；正常布局建议先在 -1～1 内调。</p>
             <CodeBlock name="interaction" />
             <p>需要同步滑块、保存布局或显示当前状态时，可以监听 <code>ViewChanged</code>：</p>
             <CodeBlock name="viewChanged" />
@@ -222,10 +222,11 @@ export function Live2DDocsPage() {
 
           <article id="motion">
             <h2>动作与表情</h2>
-            <p>动作名称并不是固定值，应在模型加载后从 <code>Motions</code> 读取。<code>PlayMotion</code> 找到动作时返回 <code>true</code>；<code>MotionStarted</code> 会在动作开始时给出名称。</p>
+            <p>动作名是模型自己定义的，别默认每个模型都有 <code>Idle_0</code>。加载完成后先看 <code>Motions</code>；<code>PlayMotion</code> 找到动作会返回 <code>true</code>。</p>
             <CodeBlock name="motion" />
             <h3>自动待机</h3>
-            <p><code>SetAutomaticIdle(true)</code> 会在没有其他动作播放时使用 Idle 分组。模型没有该分组时，不会凭空生成待机动作。</p>
+            <p>自动待机默认关闭。<code>SetAutomaticIdle(true)</code> 会让模型在空闲时随机播放待机动作。模型本身没有对应动作，自然也不会自动补出来。<code>PlayNextMotion()</code> 则按 <code>Motions</code> 的顺序循环播放，并返回一条状态文字。</p>
+            <div className="notice"><code>MotionStarted</code> 播放指定动作时给出动作名；调用 <code>PlayRandomMotion("Idle")</code> 时，目前给出的是 <code>Idle（随机）</code>，不是最终抽中的动作文件名。</div>
             <h3>随机表情</h3>
             <p>表情来自模型引用的独立表情文件。先检查 <code>Expressions.Count</code>，再调用随机表情接口：</p>
             <CodeBlock name="expression" />
@@ -233,25 +234,26 @@ export function Live2DDocsPage() {
 
           <article id="rendering">
             <h2>显示与渲染</h2>
-            <p>可以在运行时调整整体透明度、目标帧率和暂停状态。暂停渲染适合页面不可见、窗口最小化或暂时不需要刷新模型的情况。</p>
+            <p>这三个接口都应该在模型加载后调用。窗口最小化或模型暂时不可见时暂停渲染，常驻桌面应用会省下一些没必要的开销。</p>
             <CodeBlock name="rendering" />
             <ApiTable rows={[
-              ['SetOpacity(float)', 'void', '设置模型整体透明度，通常使用 0 到 1。'],
-              ['SetFramesPerSecond(int)', 'void', '设置渲染循环的目标帧率。'],
+              ['SetOpacity(float)', 'void', '设置模型整体透明度，输入值会限制在 0 到 1。'],
+              ['SetFramesPerSecond(int)', 'void', '设置目标帧率，输入值会限制在 1 到 120。'],
               ['SetRenderingPaused(bool)', 'void', '暂停或恢复渲染循环。'],
             ]} />
-            <div className="notice">降低帧率可以减少资源占用，但动作和物理效果也会显得不够平滑。桌面常驻组件可从 30 FPS 开始测试。</div>
+            <div className="notice">默认目标帧率是 60 FPS。桌面常驻组件可以先试 30 FPS；继续往下降虽然更省资源，但动作和物理也会明显变得不够顺。</div>
           </article>
 
           <article id="parameter">
             <h2>Parameter API</h2>
-            <p>参数 ID、范围和默认值由模型决定。不要假定所有模型都存在 <code>ParamAngleX</code> 或眼睛参数，修改前应先读取参数列表。</p>
+            <p>不同模型的参数不完全一样。示例里常见的 <code>ParamAngleX</code>、眼睛参数不代表你的模型一定有，所以先把列表读出来，再决定改哪个。</p>
             <h3>读取参数</h3>
             <CodeBlock name="parameterRead" />
             <p><code>GetParameterValue(id)</code> 可以直接取值，但当模型未加载或 ID 不存在时会抛出 <code>KeyNotFoundException</code>。不确定 ID 时优先使用 <code>TryGetParameter</code>。</p>
             <h3>单次写入与持续覆盖</h3>
             <CodeBlock name="parameterWrite" />
             <p>单次写入参与当前帧计算，随后可能被动作、表情或物理修改。持续覆盖会每帧应用，更适合固定闭眼、叠加角度等状态。</p>
+            <p>这些单项写入方法会返回 <code>bool</code>：模型未加载、ID 不存在，或传入非有限数值时会返回 <code>false</code>。<code>weight</code> 会限制在 0～1。批量方法返回成功接收的参数数量，不是简单的成功或失败。</p>
             <ApiTable rows={[
               ['Set', 'Live2DParameterBlendMode', '直接按权重写入目标值。'],
               ['Add', 'Live2DParameterBlendMode', '在当前值上按权重增加指定值。'],
@@ -259,15 +261,16 @@ export function Live2DDocsPage() {
             ]} />
             <h3>批量写入与重置</h3>
             <CodeBlock name="parameterBatch" />
+            <p><code>ResetParameter</code> 不只是写回默认值，也会移除该参数现有的持续覆盖；<code>ResetAllParameters</code> 会清掉全部覆盖并把所有参数排队恢复到默认值。需要检查某项覆盖时，可以使用 <code>TryGetParameterOverride</code>。</p>
             <div className="notice warning">持续覆盖在动作和表情之后执行，但 Cubism SDK 随后仍会计算呼吸、物理和 Pose。因此由物理系统控制的参数仍可能继续变化。</div>
           </article>
 
           <article id="hit-area">
             <h2>Hit Area 与 HitTest</h2>
-            <p>Hit Area 来自 <code>.model3.json</code> 中声明的区域。每项包含区域名称和对应的 Drawable ID，可以主动检测坐标，也可以监听控件内的左键按下。</p>
+            <p>先看模型有没有声明 Hit Area。它来自 <code>.model3.json</code>，每项包含区域名称和 Drawable ID；有数据后，既能主动检测坐标，也能直接监听左键按下。</p>
             <h3>读取与主动检测</h3>
             <CodeBlock name="hitRead" />
-            <p><code>HitTest</code> 只检查指定名称；<code>HitTestAll</code> 返回该坐标命中的所有区域。传入的坐标是控件内部坐标，控件会处理 DPI、模型位置和缩放换算。</p>
+            <p><code>HitTest</code> 只检查指定名称，区域名匹配不区分大小写；<code>HitTestAll</code> 返回该坐标命中的所有区域。传入的坐标是控件内部坐标，控件会处理 DPI、模型位置和缩放换算。</p>
             <h3>监听按下事件</h3>
             <CodeBlock name="hitEvent" />
             <div className="notice"><strong>检测方式：</strong>底层使用区域对应 Drawable 的顶点外接矩形判断，并非逐像素透明度检测。模型没有声明 Hit Area 时，列表和检测结果都会为空。</div>
@@ -305,6 +308,17 @@ export function Live2DDocsPage() {
               ['MotionStarted', 'EventHandler<string>', '动作开始并提供动作名称。'],
               ['ViewChanged', 'EventHandler', '位置或缩放发生变化。'],
               ['HitAreaPressed', 'EventHandler<Live2DHitEventArgs>', '左键按下命中一个或多个 Hit Area。'],
+            ]} />
+            <h3>Parameter 与 HitTest 方法</h3>
+            <ApiTable rows={[
+              ['GetParameters / TryGetParameter', '列表 / bool', '读取全部参数，或按 ID 安全查询一项。'],
+              ['GetParameterValue', 'float', '直接读取一项；不存在时抛出 KeyNotFoundException。'],
+              ['Set / Add / MultiplyParameterValue', 'bool', '排队执行一次参数写入。'],
+              ['SetParameterValues', 'int', '批量排队写入，并返回接收数量。'],
+              ['SetParameterOverride(s)', 'bool / int', '新增一项或批量新增持续覆盖。'],
+              ['TryGetParameterOverride / RemoveParameterOverride / ClearParameterOverrides', '查询 / 删除', '检查、移除或清空持续覆盖。'],
+              ['ResetParameter / ResetAllParameters', 'bool / void', '移除覆盖并恢复默认参数值。'],
+              ['HitTest / HitTestAll', 'bool / 只读列表', '检测指定区域或返回当前坐标下的全部区域。'],
             ]} />
           </article>
 

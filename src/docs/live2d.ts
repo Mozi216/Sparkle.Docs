@@ -108,21 +108,21 @@ ModelView.ResetTransform();`,
         $"位置 ({ModelView.PositionX:0.00}, {ModelView.PositionY:0.00})，" +
         $"缩放 {ModelView.Zoom:0.00}");
 };`,
-  motion: `// 名称来自模型加载后的 Motions 集合
+  motion: `// 别把动作名写死，先从模型加载后的 Motions 中确认
 bool started = ModelView.PlayMotion("Idle_0");
 ModelView.PlayRandomMotion("Idle");
-string result = ModelView.PlayNextMotion();
+string message = ModelView.PlayNextMotion();
 
 ModelView.MotionStarted += (_, name) =>
-    Console.WriteLine($"正在播放：{name}");
+    Console.WriteLine($"动作已开始：{name}");
 
 ModelView.SetAutomaticIdle(true);`,
   expression: `if (ModelView.Expressions.Count > 0)
 {
     bool changed = ModelView.SetRandomExpression();
 }`,
-  rendering: `ModelView.SetOpacity(0.8f);          // 建议范围 0～1
-ModelView.SetFramesPerSecond(30);   // 例如 15、30、60
+  rendering: `ModelView.SetOpacity(0.8f);          // 自动限制在 0～1
+ModelView.SetFramesPerSecond(30);   // 自动限制在 1～120 FPS
 ModelView.SetRenderingPaused(true); // 暂停绘制
 ModelView.SetRenderingPaused(false);`,
   parameterRead: `foreach (Live2DParameterInfo parameter in ModelView.GetParameters())
